@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { dusk, timeOf, type DuskGroup, type DuskMessage } from "../lib/api";
+import { authorOf, dusk, timeOf, type DuskGroup, type DuskMessage } from "../lib/api";
 
 export function Rooms() {
   const [groups, setGroups] = useState<DuskGroup[]>([]);
@@ -15,11 +15,13 @@ export function Rooms() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const load = useCallback((groupId: string) => {
-    dusk.groupMessages(groupId).then(setMessages).catch((cause: Error) => setError(cause.message));
+  const load = useCallback((group: DuskGroup | undefined) => {
+    if (!group) { setMessages([]); return; }
+    dusk.groupMessages(group).then((list) => setMessages(list.filter((message) => (message.text ?? message.body ?? "").trim()))).catch((cause: Error) => setError(cause.message));
   }, []);
 
-  useEffect(() => { if (active) load(active); }, [active, load]);
+  const activeGroup = groups.find((item) => item.id === active);
+  useEffect(() => { load(activeGroup); }, [active, load]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight });
@@ -32,7 +34,7 @@ export function Rooms() {
     try {
       await dusk.sendGroupMessage(active, draft.trim());
       setDraft("");
-      load(active);
+      load(activeGroup);
     } catch (cause) {
       setError((cause as Error).message);
     } finally {
@@ -40,7 +42,7 @@ export function Rooms() {
     }
   };
 
-  const room = groups.find((item) => item.id === active);
+  const room = activeGroup;
 
   return (
     <div className="flex h-[calc(100vh-96px)] max-w-6xl gap-5">
@@ -73,7 +75,7 @@ export function Rooms() {
           ) : messages.map((message, index) => (
             <div key={message.id ?? String(index)} className="mb-3 max-w-[80%]">
               <div className="text-[11.5px]" style={{ color: "var(--ink-3)" }}>
-                <span className="font-medium" style={{ color: "var(--ink-2)" }}>{message.author ?? message.sender ?? message.botId ?? "member"}</span>
+                <span className="font-medium" style={{ color: "var(--ink-2)" }}>{authorOf(message)}</span>
                 {" · "}{timeOf(message)}
               </div>
               <div className="os-card mt-1 inline-block px-3 py-2 text-[13.5px] whitespace-pre-wrap">{message.text ?? message.body ?? ""}</div>

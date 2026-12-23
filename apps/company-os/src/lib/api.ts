@@ -30,9 +30,11 @@ export type DuskBot = {
 
 export type DuskGroup = {
   id: string;
+  threadId?: string;
   name?: string;
   title?: string;
   bots?: string[];
+  memberIds?: string[];
   members?: unknown[];
 };
 
@@ -40,10 +42,14 @@ export type DuskMessage = {
   id: string;
   text?: string;
   body?: string;
+  role?: string;
+  kind?: string;
   author?: string;
   botId?: string;
   sender?: string;
+  from?: { name?: string };
   createdAt?: number;
+  at?: number;
   ts?: number;
 };
 
@@ -81,14 +87,29 @@ export const os = {
 export const dusk = {
   health: () => fetch("/dusk-api/api/health").then(toJson) as Promise<Record<string, unknown>>,
   bots: () => fetch("/dusk-api/api/bots").then(toJson).then((data) => wrap<DuskBot>(data, "bots")),
-  groups: () => fetch("/dusk-api/api/groups").then(toJson).then((data) => wrap<DuskGroup>(data, "groups")),
-  groupMessages: (groupId: string) =>
-    fetch(`/dusk-api/api/groups/${encodeURIComponent(groupId)}/messages`).then(toJson).then((data) => wrap<DuskMessage>(data, "messages")),
+  // duskbot serves its room list inside the boot payload (GET /api/groups is not a route).
+  groups: () =>
+    fetch("/dusk-api/api/boot").then(toJson).then((data) => {
+      const chat = (data as { chat?: { groups?: unknown } })?.chat;
+      const value = (chat as Record<string, unknown> | undefined)?.groups;
+      return Array.isArray(value) ? (value as DuskGroup[]) : [];
+    }),
+  // Room transcripts live at GET /api/transcripts?threads=<threadId>, keyed by the room's thread.
+  groupMessages: (group: DuskGroup) => {
+    if (!group.threadId) return Promise.resolve([] as DuskMessage[]);
+    return fetch(`/dusk-api/api/transcripts?threads=${encodeURIComponent(group.threadId)}`)
+      .then(toJson)
+      .then((data) => {
+        const threads = (data as { threads?: Array<{ threadId: string; messages?: unknown }> }).threads ?? [];
+        const match = threads.find((thread) => thread.threadId === group.threadId);
+        return Array.isArray(match?.messages) ? (match.messages as DuskMessage[]) : [];
+      });
+  },
   sendGroupMessage: (groupId: string, text: string) =>
     fetch(`/dusk-api/api/groups/${encodeURIComponent(groupId)}/messages`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text, mode: "chat", sendId: `ocos-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` }),
+      body: JSON.stringify({ text, mode: "chat", sendId: `ocos-${Date.now()}-${Math.random().toString(36).slice(2, 10)}x${Math.random().toString(36).slice(2, 6)}` }),
     }).then(toJson) as Promise<unknown>,
 };
 
@@ -98,8 +119,11 @@ export const label = (botName: string | undefined, botId: string | null): string
   return botId;
 };
 
+export const authorOf = (message: DuskMessage): string =>
+  message.from?.name ?? message.author ?? message.sender ?? (message.role === "user" ? "You" : "member");
+
 export const timeOf = (message: DuskMessage): string => {
-  const raw = message.createdAt ?? message.ts;
+  const raw = message.at ?? message.createdAt ?? message.ts;
   if (!raw) return "";
   const date = new Date(typeof raw === "number" ? raw : Number(raw));
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
