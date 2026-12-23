@@ -1,0 +1,27 @@
+{
+  "name": "@duskbot/company-os",
+  "private": true,
+  "version": "0.1.0",
+  "description": "OpenComOS Company OS workspace: one dashboard over the dusk agent runtime.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.config.ts",
+    "build": "vite build --config vite.config.ts",
+    "preview": "vite preview --config vite.config.ts",
+    "service": "node --experimental-strip-types server/main.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-serif-4": "5.3.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/react": "^19.1.9",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.1.11",
+    "typescript": "^5.8.3",
+    "vite": "^7.3.7"
+  }
+}
