@@ -1,0 +1,39 @@
+# OpenComOS — Company OS hosting, on top of the dusk deploy stack.
+#
+# Usage (from the repo root):
+#   cp deploy/company-os.env.example deploy/company-os.env   # adjust
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.company-os.yml --env-file deploy/company-os.env up -d
+#
+# The `dusk` service (deploy/docker-compose.yml) stays untouched: the agents,
+# their sandboxes and the data volume all live there. This overlay adds the
+# Company OS web service and proxies it through the same Caddy entrypoint.
+
+services:
+  company-os:
+    build:
+      context: ../apps/company-os
+      dockerfile: ../../deploy/docker/company-os.Dockerfile
+    image: ${COMPANY_OS_IMAGE:-opencomos-company-os:latest}
+    restart: unless-stopped
+    depends_on:
+      dusk:
+        condition: service_healthy
+    environment:
+      DUSK_SERVER_URL: http://127.0.0.1:8799   # inside the dusk network namespace
+      DUSK_API_TOKEN: ${DUSK_API_TOKEN:-}
+      DUSK_COMPANY_OS_PORT: "7490"
+      DUSK_COMPANY_OS_DATA: /data
+    volumes:
+      - company_os_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:7490/api/health | grep -q opencomos"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    user: "1000:1000"   # matches the image's `node` user; the image is non-root already
+    read_only: false    # the service writes the task board + audit trail under /data
+    tmpfs:
+      - /tmp
+
+volumes:
+  company_os_data:
