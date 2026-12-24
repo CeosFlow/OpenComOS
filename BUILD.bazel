@@ -1,0 +1,16 @@
+package(default_visibility = ["//visibility:public"])
+
+# The installed npm tree is an input to the frontend build actions.
+# Run `bun install` once (with the frozen bun.lock) before building with
+# Bazel; allow_empty keeps package loading working on a fresh checkout
+# that has not installed dependencies yet.
+filegroup(
+    name = "node_modules",
+    srcs = glob(["node_modules/**"], allow_empty = True),
+)
+
+exports_files([
+    "bunfig.toml",
+    "package.json",
+    "tsconfig.json",
+])

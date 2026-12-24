@@ -1,0 +1,8 @@
+# Bun install settings for the CoFactory monorepo.
+# Exact pins only, one trusted registry, no freshly published packages.
+
+[install]
+linker = "hoisted"
+exact = true
+registry = "https://registry.npmjs.org"
+minimumReleaseAge = 86400

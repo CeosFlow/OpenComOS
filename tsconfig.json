@@ -1,0 +1,12 @@
+{
+  "extends": "./packages/config/tsconfig.base.json",
+  "include": [
+    "projects",
+    "packages"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/dist",
+    "projects/t3code"
+  ]
+}

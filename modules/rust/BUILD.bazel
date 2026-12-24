@@ -1,0 +1,16 @@
+load("@rules_rust//rust:defs.bzl", "rust_library")
+
+package(default_visibility = ["//visibility:public"])
+
+# The placeholder crate sources live in src/. Future Rust backend projects
+# live under projects/<project-name>/, each with its own Cargo.toml.
+# External crate versions are declared in Cargo.toml next to this file;
+# the crate_universe wiring is added when the first backend project and
+# its Cargo.lock are created (nothing is installed by this setup).
+# src/lib.rs currently uses no external crates, so this target is complete.
+rust_library(
+    name = "cofactory_inference",
+    srcs = glob(["src/**/*.rs"]),
+    crate_root = "src/lib.rs",
+    edition = "2024",
+)

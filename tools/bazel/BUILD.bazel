@@ -1,0 +1,6 @@
+# Custom Bazel rules for the CoFactory frontend projects live in this package.
+exports_files([
+    "bun_rules.bzl",
+    "bun_toolchain.bzl",
+    "bundle.mjs",
+])

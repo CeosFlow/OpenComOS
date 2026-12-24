@@ -1,0 +1,2 @@
+# Reference-only clone: never loaded by any Bazel pattern or build.
+projects/t3code

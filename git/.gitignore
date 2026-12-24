@@ -1,0 +1,23 @@
+# JavaScript dependencies and build output
+node_modules/
+dist/
+
+# Bazel generated symlinks and outputs
+bazel-*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Rust
+target/
+
+# Reference-only clones (never committed, never part of any build)
+projects/t3code/
+
+# Secrets and local environment files
+*.pem
+.env
+.env.*
+!.env.example

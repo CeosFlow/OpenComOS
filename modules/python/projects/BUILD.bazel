@@ -1,0 +1,3 @@
+# Placeholder package. Each future Python backend project gets its own
+# folder here (projects/<project-name>/) with its own BUILD.bazel.
+package(default_visibility = ["//visibility:public"])

@@ -1,0 +1,18 @@
+module(
+    name = "cofactory",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "rules_python", version = "2.5.2")
+bazel_dep(name = "rules_rust", version = "0.76.1")
+
+pinned_bun = use_repo_rule("//tools/bazel:bun_toolchain.bzl", "pinned_bun")
+
+# Bun 1.5.0 (latest stable) is downloaded from the official GitHub release
+# and verified against the sha256 hashes below before any build can use it.
+pinned_bun(
+    name = "pinned_bun",
+    version = "1.5.0",
+    sha256_linux_aarch64 = "24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159",
+    sha256_linux_x64 = "a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e",
+)

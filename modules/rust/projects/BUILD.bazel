@@ -1,0 +1,4 @@
+# Placeholder package. Each future Rust backend project gets its own
+# folder here (projects/<project-name>/) with its own Cargo.toml and
+# BUILD.bazel.
+package(default_visibility = ["//visibility:public"])

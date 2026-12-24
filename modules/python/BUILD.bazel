@@ -1,0 +1,17 @@
+load("@rules_python//python:defs.bzl", "py_library")
+
+package(default_visibility = ["//visibility:public"])
+
+# Future Python backend projects live under projects/<project-name>/.
+# The declared Python dependency versions live in pyproject.toml next to
+# this file; the Bazel pip hub for them is wired when the first backend
+# project folder is created (nothing is installed by this setup).
+filegroup(
+    name = "python_sources",
+    srcs = glob(["projects/**/*.py"], allow_empty = True),
+)
+
+py_library(
+    name = "cofactory_backend",
+    srcs = glob(["projects/**/*.py"], allow_empty = True),
+)

@@ -1,0 +1,29 @@
+load("//tools/bazel:bun_rules.bzl", "cofactory_bun_build", "cofactory_vite_build")
+
+package(default_visibility = ["//visibility:public"])
+
+# Every file the sandboxed builds may read must be declared here.
+# public/ is optional and copied verbatim by Vite when present.
+PROJECT_SOURCES = glob(
+    [
+        "index.html",
+        "package.json",
+        "src/**",
+        "public/**",
+    ],
+    allow_empty = True,
+)
+
+cofactory_vite_build(
+    name = "web",
+    config = "vite.config.ts",
+    project_root = "projects/cofactory",
+    srcs = PROJECT_SOURCES,
+)
+
+cofactory_bun_build(
+    name = "bundle",
+    entry = "src/main.tsx",
+    project_root = "projects/cofactory",
+    srcs = PROJECT_SOURCES,
+)

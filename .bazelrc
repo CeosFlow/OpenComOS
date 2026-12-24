@@ -1,0 +1,19 @@
+# CoFactory Bazel hardening.
+# The bzlmod lockfile must always match MODULE.bazel exactly: no dependency
+# version or integrity hash may change without a reviewed lockfile update.
+
+common --lockfile_mode=error
+
+# Modules may only be resolved from the official Bazel Central Registry.
+common --registry=https://bcr.bazel.build
+
+# Keep the host environment (PATH, HOME, secrets) out of every build action.
+build --incompatible_strict_action_env
+
+# Never load packages from the installed npm tree (workspace symlinks
+# under node_modules look like extra project packages to //... patterns).
+common --deleted_packages=node_modules,node_modules/@cofactory/cofactory
+
+# Every action runs in the Bazel sandbox with networking disabled.
+build --spawn_strategy=sandboxed
+build --sandbox_default_allow_network=false
